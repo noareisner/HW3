@@ -56,7 +56,15 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
+		if (n < coefficients.length) {
+			coefficients[n] = c;
+		}
+		else {
+			double[] newCoefficients = new double[n+1];
+			System.arraycopy(coefficients, 0, newCoefficients, 0, coefficients.length);
+			newCoefficients[n] = c;
+			coefficients = newCoefficients;
+		}
 	}
 
 	/*
@@ -65,8 +73,12 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		int maxDegree = Math.max(this.getDegree(), polynomial.getDegree());
+		double[] newCoefficients = new double[maxDegree + 1];
+		for (int i = 0; i < maxDegree + 1; i++) {
+			newCoefficients[i] = this.getCoefficient(i) + polynomial.getCoefficient(i);
+		}
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
@@ -75,16 +87,23 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		double[] newCoefficients = coefficients.clone();
+		for (int i = 0; i < newCoefficients.length ; i++) {
+			newCoefficients[i] = newCoefficients[i] * a ;
+		}
+		Polynomial newPolynomial = new Polynomial(newCoefficients);
+		return newPolynomial;
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		double res = 0.0;
+		for (int i = 0; i < coefficients.length; i++) {
+			res += coefficients[i] * Math.pow(x, i);
+		}
+		return res;
 	}
 
 	/*
@@ -95,8 +114,11 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		// TODO (Question 5): implement
-		return null;
+		double[] newCoefficients = new double[coefficients.length];
+		for (int i = 1; i < newCoefficients.length; i++) {
+			newCoefficients[i-1] = i*coefficients[i];
+		}
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
@@ -105,7 +127,11 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
+		Polynomial firstDerivation = getFirstDerivation();
+		Polynomial secDerivation = firstDerivation.getFirstDerivation();
+		if (firstDerivation.computePolynomial(x) == 0 && secDerivation.computePolynomial(x) != 0) {
+			return true;
+		}
 		return false;
 	}
 }
